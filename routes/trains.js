@@ -131,6 +131,50 @@ router.get("/pnr", async (req, res) => {
   }
 });
 
+router.get("/schedule", async (req, res) => {
+  try {
+    const number = req.query.number;
+
+    if (!number) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter train number"
+      });
+    }
+
+    const apiKey = process.env.RAILRADAR_API_KEY;
+
+    if (!apiKey) {
+      return res.status(500).json({
+        success: false,
+        message: "RailRadar API key is missing"
+      });
+    }
+
+    const url = new URL(
+      `https://api.railradar.in/v1/trains/${encodeURIComponent(number)}`
+    );
+
+    url.searchParams.set("lang", "hi");
+
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${apiKey}`
+      }
+    });
+
+    const data = await response.json();
+    return res.status(response.status).json(data);
+
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Train schedule failed",
+      error: error.message
+    });
+  }
+});
+
 module.exports = router;
 
 
