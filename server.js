@@ -6,6 +6,9 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+const trainRoutes = require("./trains");
+app.use("/api/trains", trainRoutes);
+
 app.get("/", (req, res) => {
   res.json({
     app: "RailSaathi AI",
