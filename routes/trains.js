@@ -91,6 +91,46 @@ router.get("/live", async (req, res) => {
   }
 });
 
+router.get("/pnr", async (req, res) => {
+  try {
+    const pnr = req.query.number;
+
+    if (!pnr || !/^\d{10}$/.test(pnr)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter a valid 10-digit PNR number"
+      });
+    }
+
+    const apiKey = process.env.RAILRADAR_API_KEY;
+
+    if (!apiKey) {
+      return res.status(500).json({
+        success: false,
+        message: "RailRadar API key is missing"
+      });
+    }
+
+    const url = `https://api.railradar.in/v1/pnr/${pnr}`;
+
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${apiKey}`
+      }
+    });
+
+    const data = await response.json();
+    return res.status(response.status).json(data);
+
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "PNR status failed",
+      error: error.message
+    });
+  }
+});
+
 module.exports = router;
 
 
