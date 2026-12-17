@@ -1,23 +1,52 @@
+
 const express = require("express");
 const router = express.Router();
 
-// Train search endpoint
 router.get("/search", async (req, res) => {
-  const query = req.query.query;
+  try {
+    const query = req.query.query || req.query.q;
 
-  if (!query) {
-    return res.status(400).json({
+    if (!query) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter train number or train name"
+      });
+    }
+
+    const apiKey = process.env.RAILRADAR_API_KEY;
+
+    if (!apiKey) {
+      return res.status(500).json({
+        success: false,
+        message: "RailRadar API key is missing"
+      });
+    }
+
+    const url = new URL(
+      "https://api.railradar.in/v1/lookup/search/trains"
+    );
+
+    url.searchParams.set("q", query);
+    url.searchParams.set("limit", "10");
+
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${apiKey}`
+      }
+    });
+
+    const data = await response.json();
+
+    return res.status(response.status).json(data);
+
+  } catch (error) {
+    return res.status(500).json({
       success: false,
-      message: "Please enter train number or train name"
+      message: "Train search failed",
+      error: error.message
     });
   }
-
-  res.json({
-    success: true,
-    message: "Train search API is ready for integration",
-    searchQuery: query,
-    data: []
-  });
 });
 
 module.exports = router;
+
