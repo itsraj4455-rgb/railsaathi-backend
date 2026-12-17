@@ -175,6 +175,51 @@ router.get("/schedule", async (req, res) => {
   }
 });
 
+router.get("/station-live", async (req, res) => {
+  try {
+    const code = req.query.code;
+
+    if (!code || !/^[a-zA-Z0-9]{1,10}$/.test(code)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter a valid station code"
+      });
+    }
+
+    const apiKey = process.env.RAILRADAR_API_KEY;
+
+    if (!apiKey) {
+      return res.status(500).json({
+        success: false,
+        message: "RailRadar API key is missing"
+      });
+    }
+
+    const url = new URL(
+      `https://api.railradar.in/v1/stations/${encodeURIComponent(code)}/live`
+    );
+
+    url.searchParams.set("hours", "4");
+    url.searchParams.set("lang", "hi");
+
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${apiKey}`
+      }
+    });
+
+    const data = await response.json();
+    return res.status(response.status).json(data);
+
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Station live status failed",
+      error: error.message
+    });
+  }
+});
+
 module.exports = router;
 
 
