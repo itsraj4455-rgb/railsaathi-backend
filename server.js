@@ -6,7 +6,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-const trainRoutes = require("./trains");
+const trainRoutes = require("./routes/trains");
 app.use("/api/trains", trainRoutes);
 
 app.get("/", (req, res) => {
