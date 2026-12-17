@@ -14,6 +14,7 @@ router.get("/search", async (req, res) => {
     }
 
     const apiKey = process.env.RAILRADAR_API_KEY;
+    console.log("RailRadar API key loaded:", !!apiKey);
 
     if (!apiKey) {
       return res.status(500).json({
@@ -49,4 +50,5 @@ router.get("/search", async (req, res) => {
 });
 
 module.exports = router;
+
 
